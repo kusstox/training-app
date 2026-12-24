@@ -7,21 +7,20 @@
 <title>Trainingstagebuch</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css?v=2"></head>
 <body>
 <header><div class="in"><div class="top"><h1 id="rname">Marathon</h1><div class="big" id="count">–</div></div>
 <ol class="stops" id="stops" aria-label="Wochen bis zum Rennen"></ol><div class="ends"><span id="endL"></span><span id="endR"></span></div></div></header>
 <nav aria-label="Ansichten"><div class="in"><a href="#heute">Heute</a><a href="#woche">Woche</a><a href="#kraft">Kraft</a><a href="#rennen">Rennen</a></div></nav>
 <main class="in"><div id="msg" role="status"></div>
-<section id="v-heute"><div class="cols"><div class="stack"><h2 id="tday"></h2><div id="tplan" class="stack"></div><div id="recent"></div></div>
-<form id="ci" class="panel stack"></form></div></section>
+<section id="v-heute" class="stack"><h2 id="tday"></h2><div id="tplan" class="stack"></div><a class="btn" href="#kraft">Krafttraining eintragen</a><div id="next"></div></section>
 <section id="v-woche" class="stack" hidden><h2 id="wtitle"></h2><div class="row"><button id="wprev" aria-label="Vorherige Woche">←</button><button id="wnext" aria-label="Nächste Woche">→</button><button id="wnow" class="txt">Aktuelle Woche</button></div><div id="wnums" class="nums"></div><p id="wnote" class="mute"></p><div id="wdays"></div></section>
 <section id="v-kraft" hidden><div class="cols"><div><h2>Krafttraining</h2><div id="ed" class="stack" style="margin-top:16px"></div></div>
 <div class="stack"><h2>Verlauf pro Übung</h2><label>Übung<select id="pex"></select></label><div id="prog"></div><h2 style="margin-top:32px">Einheiten</h2><div id="slist"></div></div></div></section>
 <section id="v-rennen" class="stack" hidden><div class="nums" id="rnums"></div>
 <div><h2>Wochenkilometer</h2><p id="cread" style="margin-top:8px" aria-live="polite"></p><div class="chart" id="chart"></div><div class="xl" id="xl"></div>
 <details><summary>Als Tabelle</summary><table id="ctab"></table></details></div>
-<div class="cols"><div class="stack"><h2>Zielzeit</h2><form id="goal" class="stack"><label>Zeit (h:mm:ss)<input id="gtime" inputmode="text" placeholder="z. B. 3:10:00" autocomplete="off"></label><p id="gpace"></p><button class="pri">Zielzeit speichern</button><p id="gmsg" class="sm" role="status"></p></form><div id="refs"></div></div>
+<div class="cols"><div class="stack"><h2>Zielzeit</h2><p id="goal"></p><div id="refs"></div></div>
 <div class="stack"><h2>Lange Läufe ab 20 km</h2><div id="longs"></div></div></div></section>
 <form id="setup" class="stack" hidden><h2>Mit GitHub verbinden</h2>
 <p>Deine Daten liegen in deinem privaten GitHub-Repo. Dafür braucht die App einmal einen Token.</p>
@@ -32,5 +31,5 @@
 <div id="sync" hidden><span id="stext" role="status"></span><button class="txt" id="snow">Jetzt synchronisieren</button><button class="txt" id="redo">Token ändern</button><button class="txt" id="bye">Dieses Gerät trennen</button></div>
 </main>
 <datalist id="exn"></datalist>
-<script src="store.js"></script><script src="app.js"></script>
+<script src="store.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>

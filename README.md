@@ -1,8 +1,8 @@
 # Trainingstagebuch
 
-Statische Web-App für Trainingsplan, Check-ins und Krafttraining. Dieses Repo
-enthält nur den Code. Die Daten liegen als JSON-Dateien unter `data/` in einem
-privaten GitHub-Repo; die App liest und schreibt sie über die GitHub-API.
+Statische Web-App für Trainingsplan und Krafttraining. Dieses Repo
+enthält nur den Code. Die Daten liegen als JSON-Dateien unter `data/` auf dem
+Branch `web-app` eines privaten GitHub-Repos; die App liest und schreibt sie über die GitHub-API.
 
 ## Einrichten
 

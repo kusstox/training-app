@@ -29,18 +29,11 @@ p{margin:0;max-width:66ch}.mute{color:var(--mute)}.sm{font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{background:var(--bg);border:1px solid var(--mute);border-radius:4px;padding:9px 10px;width:100%;min-height:44px}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:4px;border:1px solid var(--ink);background:transparent;font-weight:600;cursor:pointer}
-button.pri{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+.btn{display:inline-block;text-decoration:none;background:var(--ink);color:var(--bg);line-height:1.6}button.pri{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
 button.txt{border:0;padding:8px;text-decoration:underline;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 label{display:block;font-weight:500}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-fieldset{border:0;padding:0;margin:0}legend{font-weight:500;padding:0;margin-bottom:6px}
-.scale{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.scale label{position:relative}.scale input{position:absolute;opacity:0;inset:0;margin:0;min-height:0;height:100%;cursor:pointer}
-.scale span{display:grid;place-items:center;min-height:44px;border:1px solid var(--mute);border-radius:4px;background:var(--bg)}
-.scale input:checked+span{background:var(--ink);color:var(--bg);font-weight:600}
-.scale input:focus-visible+span{outline:3px solid var(--mark);outline-offset:2px}
 .hist{display:grid;gap:4px}.hist>div{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;font-size:15px}
 .track{height:14px}.track i{display:block;height:100%;background:var(--mark);border-radius:0 4px 4px 0;min-width:2px}
 .day{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}

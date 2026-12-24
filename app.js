@@ -11,8 +11,8 @@ const dm=s=>D(s).getDate()+'. '+MO[D(s).getMonth()],wdm=s=>WD[D(s).getDay()]+' '
 const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null};
 const k1=n=>Number(n).toFixed(1),hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const pace=(s,k)=>hms(s/k)+'/km';
-const S={weeks:{},plans:{},strength:{},checkins:{},race:null},ok={};
-const db=Store;let W=mon(today()),sel=null,draft=null,ci=null,exSel='',started=today();
+const S={weeks:{},plans:{},strength:{},race:null},ok={};
+const db=Store;let W=mon(today()),sel=null,draft=null,exSel='',started=today();
 const arr=o=>Array.isArray(o)?o:[];
 const wkm=w=>w?w.km??arr(w.runs).reduce((a,r)=>a+(r.km||0),0):null;
 const sessions=()=>Object.entries(S.strength).map(([id,s])=>({...s,id,ex:arr(s.ex)})).sort((a,b)=>b.date<a.date?-1:b.date>a.date?1:0);
@@ -34,38 +34,18 @@ function head(){const r=S.race;if(!r)return;const t=today(),n=diff(t,r.date);$('
 
 function heute(){const t=today(),p=planned(t),w=S.weeks[mon(t)];$('tday').textContent=WD[D(t).getDay()]+', '+dmy(t);
  const done=arr(w?.runs).filter(r=>r.date===t).map(r=>`<p>Gelaufen: ${runTxt(r)}</p>`).concat(sessions().filter(s=>s.date===t).map(s=>`<p>Kraft: ${E(s.title)}</p>`)).join('');
- $('tplan').innerHTML=(p.length?p.map(x=>`<p style="font-size:18px">${planTxt(x)}</p>`+(x.type==='strength'?`<a href="#kraft">Zum Kraftlog</a>`:'')).join(''):ok.plans?'<p>Für heute ist keine Einheit geplant.</p>':'')+done;
- const c=Object.values(S.checkins).sort((a,b)=>a.date<b.date?1:-1).slice(0,7);
- $('recent').innerHTML='<h3 style="margin:28px 0 10px">Letzte Check-ins</h3>'+(c.map(x=>`<div class="day"><b>${wdm(x.date)}</b><div>${ciTxt(x)}</div></div>`).join('')||(ok.checkins?'<p class="mute">Noch kein Eintrag.</p>':''))}
-const ciTxt=c=>E([c.rpe!=null&&'RPE '+c.rpe,c.sleep!=null&&c.sleep+' h Schlaf',c.note].filter(Boolean).join(', '))||'–';
-
-const scale=(n,leg,v)=>`<fieldset><legend>${leg}</legend><div class="scale">${['',0,1,2,3,4,5,6,7,8,9,10].map(x=>`<label><input type="radio" name="${n}" id="${n}${x}" value="${x}" ${String(v??'')===String(x)?'checked':''}><span>${x===''?'–':x}</span></label>`).join('')}</div></fieldset>`;
-function loadCi(date){const x=S.checkins[date];
- ci={date,sleep:x?.sleep??'',rpe:x?.rpe??'',note:x?.note||'',dirty:false}}
-function form(){const x=S.checkins[ci.date];$('ci').innerHTML=`<h2>Check-in</h2><label>Tag<input type="date" id="cdate" value="${ci.date}" max="${today()}"></label>
-<label>Schlaf letzte Nacht (Stunden)<input id="sleep" inputmode="decimal" placeholder="z. B. 7.5" autocomplete="off" value="${E(ci.sleep)}"></label>
-${scale('rpe','Anstrengung des Trainings (RPE, – = kein Training)',ci.rpe)}
-<label>Notiz<textarea id="note" rows="2" placeholder="z. B. Befinden, Beschwerden, Müdigkeit">${E(ci.note)}</textarea></label>
-<div class="row"><button class="pri" id="csave">${x?'Änderung speichern':'Check-in speichern'}</button>${x?'<button type="button" class="txt" id="cdel">Eintrag löschen</button>':''}</div><p id="cmsg" class="sm" role="status"></p>`;gate()}
-const gate=()=>{const b=$('csave');if(b)b.disabled=!ok.checkins};
-$('ci').addEventListener('input',e=>{const t=e.target;if(t.id==='cdate')return;ci[t.name||t.id]=t.value;ci.dirty=true;$('cmsg').textContent='Noch nicht gespeichert'});
-$('ci').addEventListener('change',e=>{if(e.target.id==='cdate'&&e.target.value){loadCi(e.target.value);form()}});
-const wait=p=>p;
-const err=e=>'Nicht gespeichert. Der Speicher dieses Browsers ist nicht verfügbar oder voll.';
-$('ci').addEventListener('submit',async e=>{e.preventDefault();if(!ok.checkins)return;const c={...ci},sl=num(c.sleep);
- if(c.sleep!==''&&(sl==null||sl>24)){$('cmsg').textContent='Schlaf bitte als Stunden eingeben, z. B. 7.5.';return}
- if([c.sleep,c.rpe,c.note].every(v=>v==='')){$('cmsg').textContent='Noch nichts ausgefüllt.';return}
- $('csave').disabled=true;$('cmsg').textContent='Wird gespeichert …';ci.dirty=false;
- try{await wait(db.doc('checkins/'+c.date).set({date:c.date,sleep:sl,rpe:num(c.rpe),note:c.note.trim()||null,savedAt:new Date().toISOString()}),$('cmsg'));
-  if(ci.date===c.date&&!ci.dirty)form();$('cmsg').textContent='Gespeichert.'}catch(x){ci.dirty=true;$('cmsg').textContent=err(x)}gate()});
+ $('tplan').innerHTML=(p.length?p.map(x=>`<p style="font-size:18px">${planTxt(x)}</p>`+'').join(''):ok.plans?'<p>Für heute ist keine Einheit geplant.</p>':'')+done;
+ const next=Object.values(S.plans).flatMap(w=>arr(w.sessions)).filter(x=>x.date>t).sort((a,b)=>a.date<b.date?-1:1).slice(0,5);
+ $('next').innerHTML=next.length?'<h3 style="margin:28px 0 10px">Als Nächstes</h3>'+next.map(x=>`<div class="day"><b>${wdm(x.date)}</b><div>${planTxt(x)}</div></div>`).join(''):''}
+const err=()=>'Nicht gespeichert. Der Speicher dieses Browsers ist nicht verfügbar oder voll.';
 const twice=(b,f)=>{if(b.dataset.sure)f();else{b.dataset.sure=1;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Löschen'}},4000)}};
-$('ci').addEventListener('click',e=>{if(e.target.id==='cdel')twice(e.target,async()=>{try{await db.doc('checkins/'+ci.date).delete();loadCi(ci.date);form();$('cmsg').textContent='Eintrag gelöscht.'}catch(x){$('cmsg').textContent=err(x)}})});
+
 
 function woche(){const w=S.weeks[W],ps=arr(S.plans[W]?.sessions),end=add(W,6),st=sessions().filter(s=>s.date>=W&&s.date<=end),km=wkm(w),rs=arr(w?.runs),sec=w?.sec??rs.reduce((a,r)=>a+(r.sec||0),0),pk=ps.reduce((a,p)=>a+(+p.km||0),0);
  $('wtitle').textContent=`KW ${kw(W)}, ${dm(W)} bis ${dm(end)}`;
  $('wnums').innerHTML=`<div><strong>${km==null?'–':k1(km)}</strong>km gelaufen${pk?` von ${k1(pk)} geplant`:''}</div>`+(sec?`<div><strong>${hms(sec)}</strong>Laufzeit</div>`:'')+(w?.asc?`<div><strong>${E(w.asc)}</strong>Höhenmeter</div>`:'')+`<div><strong>${st.length}</strong>Krafteinheiten</div>`;
  $('wnote').textContent=!w?'Für diese Woche sind keine Laufdaten vorhanden.':[!rs.length?'Nur das Wochentotal ist vorhanden, keine Einzelläufe.':'',w.note||''].filter(Boolean).join(' ');
- $('wdays').innerHTML=Array.from({length:7},(_,i)=>{const d=add(W,i),c=S.checkins[d],a=[...ps.filter(p=>p.date===d).map(p=>'<span class="mute">Geplant:</span> '+planTxt(p)),...rs.filter(r=>r.date===d).map(runTxt),...st.filter(s=>s.date===d).map(s=>`Kraft: ${E(s.title)}`+(s.min?`, ${E(s.min)} min`:'')),...(c?[`<span class="mute">Check-in: ${ciTxt(c)}</span>`]:[])];
+ $('wdays').innerHTML=Array.from({length:7},(_,i)=>{const d=add(W,i),a=[...ps.filter(p=>p.date===d).map(p=>'<span class="mute">Geplant:</span> '+planTxt(p)),...rs.filter(r=>r.date===d).map(runTxt),...st.filter(s=>s.date===d).map(s=>`Kraft: ${E(s.title)}`+(s.min?`, ${E(s.min)} min`:''))];
   return `<div class="day ${d===today()?'today':''}"><b>${wdm(d)}</b><div>${a.map(x=>`<div class="it">${x}</div>`).join('')||'<span class="mute">–</span>'}</div></div>`}).join('')}
 $('wprev').onclick=()=>{W=add(W,-7);woche()};$('wnext').onclick=()=>{W=add(W,7);woche()};$('wnow').onclick=()=>{W=mon(today());woche()};
 
@@ -77,15 +57,15 @@ const fromPlan=p=>arr(p.exercises).map(e=>({name:e.name,unit:e.unit||null,perSid
 function setRow(e,i,s,j){return `<div class="set"><span>${j+1}</span><input id="k-${i}-${j}" data-f="kg" inputmode="decimal" autocomplete="off" aria-label="Satz ${j+1} Gewicht in kg" value="${E(s.kg)}"><input id="n-${i}-${j}" data-f="n" inputmode="decimal" autocomplete="off" aria-label="Satz ${j+1} ${e.unit==='s'?'Sekunden':'Wiederholungen'}" value="${E(s.n)}"><button type="button" class="tick" data-a="tick" id="t-${i}-${j}" aria-pressed="${!!s.done}" aria-label="Satz ${j+1} erledigt">${s.done?'✓':''}</button></div>`}
 function editor(){const ed=$('ed');if(!draft){const L=sessions().find(s=>s.ex.some(e=>arr(e.sets).length)),pl=planned(today()).filter(p=>p.type==='strength');
   ed.innerHTML=`<p class="mute">Starte mit einer Vorlage, passe Gewicht und Wiederholungen an und hake jeden Satz ab.</p>`+pl.map((p,i)=>`<button class="pri" data-a="plan" data-i="${i}">Geplante Einheit starten: ${E(p.title)}</button>`).join('')+`<div class="row">${L?`<button class="${pl.length?'':'pri'}" data-a="tpl" data-id="${E(L.id)}">Wie am ${dm(L.date)} starten</button>`:''}<button data-a="empty">Leere Einheit</button></div><p id="smsg" class="sm" role="status"></p>`;return}
- ed.innerHTML=`<label>Titel<input id="stitle" value="${E(draft.title)}"></label><div class="two"><label>Datum<input type="date" id="sdate" value="${E(draft.date)}"></label><label>Dauer (min)<input id="smin" inputmode="numeric" autocomplete="off" value="${E(draft.min)}"></label></div>`+
+ ed.innerHTML=`<label>Titel<input id="stitle" value="${E(draft.title)}"></label><label>Datum<input type="date" id="sdate" value="${E(draft.date)}"></label>`+
  draft.ex.map((e,i)=>{const l=lastEx(e.name,draft.date,draft.id);return `<div class="ex" data-i="${i}"><div class="row" style="justify-content:space-between"><h3>${E(e.name)}</h3><button type="button" class="txt sm" data-a="rmex">Entfernen</button></div><p class="mute sm">${l?`Zuletzt am ${dm(l.s.date)}: ${E(setTxt(l.e))}`:'Noch keine früheren Werte'}</p><div class="set h"><span></span><span>kg</span><span>${e.unit==='s'?'Sekunden':'Wdh.'}${e.perSide?' pro Seite':''}</span><span></span></div>${e.sets.map((s,j)=>setRow(e,i,s,j)).join('')}<div class="row"><button type="button" class="txt sm" data-a="addset">Satz hinzufügen</button>${e.sets.length>1?'<button type="button" class="txt sm" data-a="rmset">Letzten Satz entfernen</button>':''}</div></div>`}).join('')+
  `<div class="ex"><label>Übung hinzufügen<input id="newex" list="exn" autocomplete="off" placeholder="z. B. Back Squat"></label><div class="row" style="margin-top:8px"><label class="row" style="font-weight:400"><input type="checkbox" id="newsec" style="width:22px;min-height:22px;margin:0">In Sekunden messen</label><button type="button" data-a="addex">Hinzufügen</button></div></div>
- ${scale('srpe','Anstrengung (RPE)',draft.rpe)}<label>Notiz<textarea id="snote" rows="2">${E(draft.note)}</textarea></label>
+ <label>Notiz (freiwillig)<textarea id="snote" rows="2">${E(draft.note)}</textarea></label>
  <p id="scount"></p><div class="row"><button type="button" class="pri" data-a="save">Einheit speichern</button><button type="button" class="txt" data-a="drop">Entwurf verwerfen</button></div><p id="smsg" class="sm" role="status">Der Entwurf bleibt auf diesem Gerät, bis du speicherst.</p>`;cnt()}
 function cnt(){const a=draft.ex.flatMap(e=>e.sets);if($('scount'))$('scount').textContent=`${a.filter(s=>s.done).length} von ${a.length} Sätzen abgehakt. Nur abgehakte Sätze werden gespeichert.`}
 $('ed').addEventListener('input',e=>{if(!draft)return;const t=e.target,b=t.closest('.ex[data-i]');
  if(b&&t.dataset.f){const i=+b.dataset.i,j=+t.id.split('-')[2],f=t.dataset.f,ss=draft.ex[i].sets,old=ss[j][f];ss[j][f]=t.value;for(let q=j+1;q<ss.length&&!ss[q].done&&ss[q][f]===old;q++){ss[q][f]=t.value;$(t.id.split('-')[0]+'-'+i+'-'+q).value=t.value}}
- else if(t.name==='srpe')draft.rpe=t.value;else{const m={stitle:'title',sdate:'date',smin:'min',snote:'note'}[t.id];if(m)draft[m]=t.value}keep()});
+ else{const m={stitle:'title',sdate:'date',snote:'note'}[t.id];if(m)draft[m]=t.value}keep()});
 $('ed').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newex'){e.preventDefault();act('addex')}});
 $('ed').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b)});
 async function act(a,b){const box=b?.closest('.ex[data-i]'),x=box&&draft.ex[+box.dataset.i];
@@ -102,7 +82,7 @@ async function act(a,b){const box=b?.closest('.ex[data-i]'),x=box&&draft.ex[+box
   const ex=d.ex.map(e=>({name:e.name,unit:e.unit,perSide:!!e.perSide,sets:e.sets.filter(s=>s.done).map(s=>({kg:num(s.kg),n:num(s.n)}))})).filter(e=>e.sets.length);
   if(!ex.length&&!d.legacy){m.textContent='Hake zuerst mindestens einen Satz ab.';return}if(!d.date){m.textContent='Bitte ein Datum wählen.';return}
   b.disabled=true;m.textContent='Wird gespeichert …';
-  try{await wait(db.doc('strength/'+d.id).set({date:d.date,title:d.title.trim()||'Krafttraining',min:num(d.min),rpe:num(d.rpe),note:d.note.trim()||null,ex:[...ex,...arr(d.hints)],savedAt:new Date().toISOString()}),m);if(draft===d)draft=null;keep();editor();$('smsg').textContent='Einheit gespeichert.';$('ed').scrollIntoView({block:'nearest'})}catch(z){b.disabled=false;m.textContent=err(z)}return}
+  try{await db.doc('strength/'+d.id).set({date:d.date,title:d.title.trim()||'Krafttraining',min:num(d.min),rpe:num(d.rpe),note:d.note.trim()||null,ex:[...ex,...arr(d.hints)],savedAt:new Date().toISOString()});if(draft===d)draft=null;keep();editor();$('smsg').textContent='Einheit gespeichert.';$('ed').scrollIntoView({block:'nearest'})}catch(z){b.disabled=false;m.textContent=err(z)}return}
  keep();editor()}
 function kraft(){const ss=sessions(),names=[...new Set(ss.flatMap(s=>s.ex.filter(e=>arr(e.sets).length).map(e=>e.name)))].sort();
  $('exn').innerHTML=names.map(n=>`<option value="${E(n)}">`).join('');if(!names.includes(exSel))exSel=names.includes('Back Squat')?'Back Squat':names[0]||'';
@@ -129,19 +109,13 @@ function rennen(){const t=mon(today()),ks=Object.keys(S.weeks).sort(),rs=runs(),
   $('ctab').innerHTML='<tr><th>Woche</th><th>km</th><th>Laufzeit</th></tr>'+[...L].reverse().map(w=>{const x=S.weeks[w],k=wkm(x),s=x&&(x.sec??arr(x.runs).reduce((a,r)=>a+(r.sec||0),0));return `<tr><td>KW ${kw(w)}, ab ${dm(w)}</td><td>${k==null?'–':k1(k)}</td><td>${s?hms(s):'–'}</td></tr>`}).join('');read()}
  $('longs').innerHTML=(l=>l.length?`<table><tr><th>Datum</th><th>km</th><th>Zeit</th><th>Pace</th></tr>${l.map(x=>`<tr><td>${dm(x.date)}</td><td>${k1(x.km)}</td><td>${x.sec?hms(x.sec):'–'}</td><td>${x.sec?hms(x.sec/x.km):'–'}</td></tr>`).join('')}</table>`:'<p class="mute">Noch keine.</p>')(rs.filter(x=>x.km>=20).slice(0,14));
  $('refs').innerHTML=r&&arr(r.refs).length?`<h3 style="margin:16px 0 8px">Bisherige Strassenmarathons</h3><table>${r.refs.map(x=>`<tr><td>${E(x.name)}</td><td>${dmy(x.date)}</td><td>${hms(x.sec)}</td></tr>`).join('')}</table>`:'';
- if(document.activeElement!==$('gtime')&&!$('gtime').dataset.dirty){$('gtime').value=r?.goalSec?hms(r.goalSec):'';gp()}}
+ $('goal').textContent=r?.goalSec?`${hms(r.goalSec)}, das sind ${pace(r.goalSec,42.195)}.`:'Noch keine Zielzeit festgelegt.'}
 function read(){const k=wkm(S.weeks[sel]);$('cread').innerHTML=`<b>KW ${kw(sel)}</b> (ab ${dm(sel)}): ${k==null?'keine Daten':k1(k)+' km'}${sel===mon(today())?', laufende Woche':''}. ${E(S.weeks[sel]?.note||'')}`}
 $('chart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.w;for(const x of $('chart').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);read()});
-const gs=()=>{const m=$('gtime').value.trim().match(/^(\d):([0-5]\d)(?::([0-5]\d))?$/);return m?m[1]*3600+m[2]*60+ +(m[3]||0):null};
-function gp(){const s=gs();$('gpace').textContent=s?`Das sind ${pace(s,42.195)} über 42.195 km.`:$('gtime').value?'':'Noch keine Zielzeit festgelegt.'}
-$('gtime').oninput=e=>{e.target.dataset.dirty=1;gp()};
-$('goal').onsubmit=async e=>{e.preventDefault();const s=gs(),m=$('gmsg');if($('gtime').value.trim()&&!s){m.textContent='Bitte als h:mm:ss eingeben, z. B. 3:10:00.';return}if(!S.race){m.textContent='Daten sind noch nicht geladen.';return}
- m.textContent='Wird gespeichert …';try{await wait(db.doc('settings/race').update({goalSec:s}),m);delete $('gtime').dataset.dirty;m.textContent=s?'Zielzeit gespeichert.':'Zielzeit entfernt.'}catch(x){m.textContent=err(x)}};
-
 function route(){if(!Store.cfg())return;const v=['heute','woche','kraft','rennen'].includes(location.hash.slice(1))?location.hash.slice(1):'heute';for(const x of['heute','woche','kraft','rennen'])$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-const draw=()=>{head();heute();woche();kraft();rennen();if(!draft&&!$('ed').contains(document.activeElement)){const m=$('smsg')?.textContent;editor();if(m)$('smsg').textContent=m}if(ci&&!ci.dirty&&!$('ci').contains(document.activeElement)){const m=$('cmsg')?.textContent;loadCi(ci.date);form();$('cmsg').textContent=m||''}gate()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==started){if(ci&&!ci.dirty&&ci.date===started)loadCi(today());started=today();W=mon(started);sel=null;form();draw()}});
+const draw=()=>{head();heute();woche();kraft();rennen();if(!draft&&!$('ed').contains(document.activeElement)){const m=$('smsg')?.textContent;editor();if(m)$('smsg').textContent=m}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==started){started=today();W=mon(started);sel=null;draw()}});
 function show(){const c=!Store.cfg();$('setup').hidden=!c;$('sync').hidden=c;document.querySelector('nav').hidden=c;if(c)for(const x of['heute','woche','kraft','rennen'])$('v-'+x).hidden=true;else route();$('cancel').hidden=true}
 $('setup').addEventListener('submit',async e=>{e.preventDefault();const repo=$('repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),t=$('token').value.trim(),m=$('cerr');
  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!t){m.textContent='Bitte Repo (name/repo) und Token ausfüllen.';return}
@@ -154,10 +128,10 @@ Store.status(s=>{$('stext').textContent=s.text;$('sync').className=s.state});
 addEventListener('online',()=>Store.sync());
 let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden)seen=Date.now();else if(Date.now()-seen>6e4)Store.sync()});
 try{draft=JSON.parse(localStorage.getItem('kraft-entwurf')||'null')}catch{}
-loadCi(today());form();editor();show();
-Store.subscribe(v=>{for(const n of['weeks','plans','strength','checkins'])S[n]={};S.race=null;
+editor();show();
+Store.subscribe(v=>{for(const n of['weeks','plans','strength'])S[n]={};S.race=null;
  for(const[p,d]of Object.entries(v)){const[c,id]=p.split('/');if(p==='settings/race')S.race=d;else if(S[c]&&id&&d&&typeof d==='object')S[c][id]=d}
- if(Store.loaded())for(const n of['weeks','plans','strength','checkins','race'])ok[n]=true;draw()});
+ if(Store.loaded())for(const n of['weeks','plans','strength','race'])ok[n]=true;draw()});
 Store.sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

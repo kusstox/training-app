@@ -2,9 +2,10 @@
 // Reads are cached and writes are queued in localStorage, so the app works offline.
 const Store = (() => {
   const API = 'https://api.github.com';
+  const BRANCH = 'web-app';                    // data branch; plans and docs on the default branch stay untouched
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem('ta-' + k)) ?? d; } catch { return d; } };
   const put = (k, v) => localStorage.setItem('ta-' + k, JSON.stringify(v));
-  const cfg = () => get('cfg', null);          // {repo, token, branch}
+  const cfg = () => get('cfg', null);          // {repo, token}
   const subs = [];
   let status = { state: 'idle', text: '' }, onStatus = () => {}, running = null, again = false;
   const say = (state, text) => { status = { state, text }; onStatus(status); };
@@ -41,7 +42,7 @@ const Store = (() => {
 
   async function pull() {
     let tree;
-    try { tree = (await api('/git/trees/' + encodeURIComponent(cfg().branch + ':data') + '?recursive=1')).tree; }
+    try { tree = (await api('/git/trees/' + encodeURIComponent(BRANCH + ':data') + '?recursive=1')).tree; }
     catch (e) { if (e.code !== 404) throw e; await api(''); tree = []; }
     const old = get('files', {}), next = {}, todo = [];
     for (const t of tree) {
@@ -59,11 +60,11 @@ const Store = (() => {
     return bad;
   }
 
-  const label = p => { const [c, id] = p.split('/'); return ({ checkins: 'Check-in', strength: 'Krafttraining', settings: 'Einstellung' })[c] + ' ' + id; };
+  const label = p => { const [c, id] = p.split('/'); return ({ strength: 'Krafttraining', settings: 'Einstellung' })[c] + ' ' + id; };
   async function push() {
     for (const [p, q] of Object.entries(get('queue', {}))) {
       for (let n = 0; ; n++) {
-        const files = get('files', {}), f = files[p], url = '/contents/data/' + p + '.json', base = { branch: cfg().branch, message: label(p) + (q.type === 'del' ? ' gelöscht' : ''), ...(f && { sha: f.sha }) };
+        const files = get('files', {}), f = files[p], url = '/contents/data/' + p + '.json', base = { branch: BRANCH, message: label(p) + (q.type === 'del' ? ' gelöscht' : ''), ...(f && { sha: f.sha }) };
         try {
           if (q.type === 'del') { if (f) await api(url, { method: 'DELETE', body: JSON.stringify(base) }); delete files[p]; }
           else {
@@ -116,7 +117,7 @@ const Store = (() => {
       const r = await api('', {}, { repo, token });
       if (!r.private) { const e = new Error(); e.text = 'Dieses Repo ist öffentlich. Bitte ein privates Repo verwenden.'; throw e; }
       const old = cfg(); if (old && old.repo !== repo) { put('files', {}); put('queue', {}); }
-      put('cfg', { repo, token, branch: r.default_branch }); sync();
+      put('cfg', { repo, token }); sync();
     },
     disconnect() { for (const k of ['cfg', 'files', 'queue', 'loaded']) localStorage.removeItem('ta-' + k); },
     doc: p => ({ set: async d => write(p, 'set', d), update: async d => write(p, 'merge', d), delete: async () => write(p, 'del') }),
