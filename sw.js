@@ -1,5 +1,5 @@
 // Offline shell: network first, cached copy when there is no connection. GitHub API calls are never cached.
-const C = 'app-v2', SHELL = ['./', 'app.js?v=2', 'store.js?v=2', 'style.css?v=2', 'manifest.webmanifest', 'icon-192.png'];
+const C = 'app-v3', SHELL = ['./', 'app.js?v=3', 'store.js?v=3', 'style.css?v=3', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x.startsWith('app-')).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

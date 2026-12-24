@@ -60,3 +60,17 @@ nav{position:fixed;inset:auto 0 0;z-index:5;border:0;border-top:1px solid var(--
 #setup{max-width:560px}#setup ol{padding-left:20px;margin:0}#setup li+li{margin-top:6px}a{color:inherit}
 header{padding-top:calc(20px + env(safe-area-inset-top))}
 [hidden]{display:none!important}
+.tag{display:inline-block;font:600 13px/1.5 Barlow,system-ui,sans-serif;padding:1px 8px;border-radius:3px;border:1px solid var(--mute);vertical-align:1px}
+.tag.quality{background:#b8251a;border-color:#b8251a;color:#fff}.tag.long{background:#2357c6;border-color:#2357c6;color:#fff}.tag.strength{background:var(--ink);border-color:var(--ink);color:var(--bg)}.tag.race{background:var(--band);border-color:var(--on);color:var(--on)}
+.card{background:var(--soft);padding:16px}.card h3{line-height:1.25}.card h3 b{font-weight:600}.card>*+*{margin-top:8px}.card ol,.card ul,.pl ol,.pl ul{margin:0;padding-left:20px}
+.pl summary{padding:0;font-weight:400;min-height:28px}.pl>div{padding:6px 0 4px;display:grid;gap:6px}
+.pl0{padding-left:0}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;margin:18px 0 0;padding:0;text-align:center;font-size:13px}
+.strip .col{display:flex;align-items:end;justify-content:center;height:84px;border-bottom:1px solid var(--mute);margin-bottom:6px}
+.strip i{width:70%;max-width:34px;background:var(--mark);border-radius:4px 4px 0 0}.strip i.plan{background:transparent;border:2px solid var(--mark);border-bottom:0}
+.strip b,.strip li>span{display:block}.strip .col{display:flex!important}.strip .now b{background:var(--band);color:var(--on);border-radius:3px}
+.ph{margin:28px 0 8px}
+.wk{display:grid;grid-template-columns:210px 1fr 64px;gap:4px 14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:400}
+.wk .bar{display:block;height:16px;position:relative}.wk .bar i{position:absolute;left:0;top:0;height:16px;border:2px solid var(--mark);border-radius:0 4px 4px 0}.wk .bar i.done{background:var(--mark);top:4px;height:8px;border:0}
+.wk-km{text-align:right;font-weight:600}.keys{grid-column:2/4;line-height:1.75}.wk.now .wh b{background:var(--band);color:var(--on);padding:1px 6px;border-radius:3px}
+@media(max-width:700px){.wk{grid-template-columns:1fr 60px}.wh{grid-column:1/3}.keys{grid-column:1/3}nav a{font-size:15px}}
